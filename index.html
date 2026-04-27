@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Razones Trigonométricas</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: {
+                            400: '#22d3ee',
+                            900: '#164e63',
+                        },
+                        gray: {
+                            50: '#f9fafb',
+                            700: '#374151',
+                        },
+                        orange: {
+                            500: '#f97316',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Helvetica Neue', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Estilos aislados para "Moodle-Proof" y Animaciones personalizadas -->
+    <style>
+        #ova-root {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif !important;
+            color: #374151 !important;
+            background-color: #f9fafb !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+            line-height: 1.6 !important;
+        }
+        
+        #ova-root * {
+            box-sizing: inherit;
+        }
+
+        /* Estilos del menú de navegación */
+        #ova-root .nav-btn {
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            border-radius: 0.5rem !important;
+            transition: all 0.3s ease !important;
+        }
+
+        #ova-root .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3) !important;
+        }
+
+        #ova-root .nav-btn.active {
+            background-color: #ffffff !important;
+            color: #1d4ed8 !important; /* Azul para estado activo */
+            border-color: #ffffff !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Animación del Asistente (Pulse Ring Naranja) */
+        @keyframes pulse-orange {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(249, 115, 22, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+        }
+
+        #ova-root .pulse-ring {
+            animation: pulse-orange 2s infinite !important;
+            border-radius: 50%;
+            border: 2px solid #f97316 !important;
+        }
+
+        /* Ecualizador Visual Naranja */
+        #ova-root .eq-bar {
+            width: 6px;
+            background-color: #f97316 !important;
+            border-radius: 3px;
+            display: inline-block;
+            margin: 0 2px;
+            height: 5px;
+            transition: height 0.1s ease;
+        }
+
+        @keyframes eq-animation {
+            0% { height: 5px; }
+            50% { height: 25px; }
+            100% { height: 5px; }
+        }
+
+        #ova-root .eq-active .eq-bar:nth-child(1) { animation: eq-animation 0.6s infinite 0.1s; }
+        #ova-root .eq-active .eq-bar:nth-child(2) { animation: eq-animation 0.5s infinite 0.3s; }
+        #ova-root .eq-active .eq-bar:nth-child(3) { animation: eq-animation 0.7s infinite 0.0s; }
+        #ova-root .eq-active .eq-bar:nth-child(4) { animation: eq-animation 0.4s infinite 0.2s; }
+        #ova-root .eq-active .eq-bar:nth-child(5) { animation: eq-animation 0.6s infinite 0.4s; }
+
+        /* Componentes Interactivos (Reveal & Cards) */
+        #ova-root .reveal-card {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        #ova-root .reveal-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #ova-root .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+        }
+
+        #ova-root .hover-lift:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Mapa Conceptual Grid */
+        #ova-root .concept-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            position: relative;
+        }
+        
+        #ova-root .map-node {
+            background: white;
+            border: 2px solid #22d3ee;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+            color: #164e63;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Acordeón */
+        #ova-root .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out !important;
+        }
+        #ova-root .accordion-btn[aria-expanded="true"] + .accordion-content {
+            max-height: 500px;
+            transition: max-height 0.5s ease-in !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="ova-root" class="min-h-screen flex flex-col md:flex-row">
+    
+    <!-- BARRA LATERAL: ASISTENTE VIRTUAL -->
+    <aside class="w-full md:w-72 bg-white border-b md:border-r border-gray-200 shadow-lg z-10 flex flex-col">
+        <div class="p-6 flex-1 flex flex-col items-center pt-8">
+            <h2 class="text-xl font-bold text-cyan-900 mb-6 text-center">Asistente Virtual</h2>
+            
+            <!-- Avatar y Animación -->
+            <div class="relative mb-4 w-32 h-32 flex justify-center items-center">
+                <div id="avatar-container" class="absolute w-full h-full rounded-full transition-all duration-300"></div>
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Trigo&backgroundColor=e0f2fe" 
+                     alt="Avatar Asistente" 
+                     class="w-28 h-28 rounded-full z-10 bg-white border-4 border-gray-100 shadow-sm">
+            </div>
+
+            <!-- Ecualizador Naranja -->
+            <div id="eq-container" class="h-8 flex items-end justify-center mb-6">
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+            </div>
+
+            <!-- Selector de Voz TTS -->
+            <div class="w-full mb-6">
+                <label for="voice-select" class="block text-xs font-semibold text-gray-500 uppercase mb-2">Voz del Asistente</label>
+                <select id="voice-select" class="w-full bg-gray-50 border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-cyan-400 focus:border-cyan-400 block p-2.5">
+                    <option value="">Cargando voces...</option>
+                </select>
+            </div>
+
+            <!-- Botones de Control de Audio -->
+            <div class="w-full space-y-3">
+                <button onclick="playAudio('resumen')" class="w-full flex items-center justify-center gap-2 bg-cyan-900 text-white font-medium py-2 px-4 rounded-lg hover:bg-cyan-800 transition-colors shadow-sm">
+                    <i data-lucide="message-square" class="w-5 h-5"></i> Resumen
+                </button>
+                <button onclick="playAudio('lectura')" class="w-full flex items-center justify-center gap-2 bg-cyan-400 text-cyan-900 font-bold py-2 px-4 rounded-lg hover:bg-cyan-300 transition-colors shadow-sm">
+                    <i data-lucide="book-open" class="w-5 h-5"></i> Lectura
+                </button>
+                <button onclick="stopAudio()" class="w-full flex items-center justify-center gap-2 bg-gray-100 text-gray-600 font-medium py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors border border-gray-200">
+                    <i data-lucide="square" class="w-4 h-4 fill-current"></i> Detener
+                </button>
+            </div>
+            
+            <p class="text-xs text-center text-gray-400 mt-6 px-4">
+                El Asistente te acompañará leyendo la sección actual.
+            </p>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- NAVEGACIÓN SUPERIOR HORIZONTAL -->
+        <header class="bg-cyan-900 text-white shadow-md z-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <i data-lucide="triangle" class="w-6 h-6 text-cyan-400"></i>
+                        <span class="font-bold text-lg tracking-wide hidden sm:block">Matemática - 2do Medio</span>
+                    </div>
+                    
+                    <!-- Menú Desktop -->
+                    <nav class="hidden md:flex space-x-2">
+                        <button onclick="changeSection('inicio')" class="nav-btn active px-4 py-2 text-sm font-medium">Inicio</button>
+                        <button onclick="changeSection('teoria')" class="nav-btn px-4 py-2 text-sm font-medium text-white">Teoría</button>
+                        <button onclick="changeSection('mapa')" class="nav-btn px-4 py-2 text-sm font-medium text-white">Mapa</button>
+                        <button onclick="changeSection('evaluacion')" class="nav-btn px-4 py-2 text-sm font-medium text-white">Evaluación</button>
+                        <button onclick="changeSection('reflexion')" class="nav-btn px-4 py-2 text-sm font-medium text-white">Reflexión</button>
+                    </nav>
+
+                    <!-- Menú Móvil Hamburger -->
+                    <div class="md:hidden">
+                        <button onclick="toggleMobileMenu()" class="text-white hover:text-cyan-400 p-2">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Menú Móvil Desplegable -->
+            <div id="mobile-menu" class="hidden md:hidden bg-cyan-800 px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t border-cyan-700">
+                <button onclick="changeSection('inicio'); toggleMobileMenu()" class="nav-btn active block w-full text-left px-3 py-2 text-base font-medium">Inicio</button>
+                <button onclick="changeSection('teoria'); toggleMobileMenu()" class="nav-btn block w-full text-left px-3 py-2 text-base font-medium text-white">Teoría</button>
+                <button onclick="changeSection('mapa'); toggleMobileMenu()" class="nav-btn block w-full text-left px-3 py-2 text-base font-medium text-white">Mapa</button>
+                <button onclick="changeSection('evaluacion'); toggleMobileMenu()" class="nav-btn block w-full text-left px-3 py-2 text-base font-medium text-white">Evaluación</button>
+                <button onclick="changeSection('reflexion'); toggleMobileMenu()" class="nav-btn block w-full text-left px-3 py-2 text-base font-medium text-white">Reflexión</button>
+            </div>
+        </header>
+
+        <!-- ÁREA DE CONTENIDO DINÁMICO (Scrollable) -->
+        <div id="content-area" class="flex-1 overflow-y-auto p-6 md:p-10 scroll-smooth">
+            <div class="max-w-4xl mx-auto pb-20">
+
+                <!-- SECCIÓN: INICIO -->
+                <section id="sec-inicio" class="section-container block">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-900 mb-6 border-b-4 border-cyan-400 pb-2 inline-block">Introducción a la Trigonometría</h1>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8 text-gray-700 text-lg text-justify leading-relaxed reveal-card">
+                        <p class="mb-4" id="txt-inicio">
+                            Bienvenidos a este módulo interactivo sobre las Razones Trigonométricas. La trigonometría, rama fundamental de las matemáticas, se encarga de estudiar la relación profunda y proporcional entre los lados y los ángulos de los triángulos. Aunque puede parecer un concepto abstracto al principio, sus aplicaciones están presentes constantemente en nuestra vida cotidiana y en múltiples disciplinas, desde la arquitectura y la ingeniería moderna hasta la navegación global por GPS y el desarrollo avanzado de videojuegos tridimensionales. En este recorrido de aprendizaje, nos centraremos específicamente en los triángulos rectángulos, aquellos que poseen un ángulo interno exactamente igual a noventa grados, conformando una base perfectamente perpendicular. Comprender la estructura morfológica de este tipo específico de triángulo es el primer gran paso: debemos identificar cuál lado es la hipotenusa (siempre el lado de mayor longitud y diametralmente opuesto al ángulo recto) y distinguir con precisión entre el cateto opuesto y el cateto adyacente, nomenclatura que dependerá exclusivamente del ángulo de referencia que estemos analizando en ese momento. A través de este Objeto Virtual de Aprendizaje, exploraremos no solo los conceptos teóricos básicos, sino que también desglosaremos metódicamente las seis razones trigonométricas fundamentales: el seno, el coseno, la tangente, y sus respectivas e importantes funciones recíprocas que son la cosecante, la secante y la cotangente. Nuestro objetivo principal es que al finalizar este material, no solo memorices estas fórmulas, sino que interiorices plenamente cómo funcionan, cómo se relacionan entre sí a través del Teorema de Pitágoras y cómo se calculan para ángulos notables. Prepárate para descubrir una herramienta de inmenso poder analítico.
+                        </p>
+                    </div>
+
+                    <!-- Callout Interactivo Inicio -->
+                    <div class="bg-cyan-50 border-l-4 border-cyan-400 p-6 rounded-r-lg reveal-card mt-8 hover-lift cursor-default">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="info" class="w-8 h-8 text-cyan-600 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h3 class="font-bold text-cyan-900 text-xl mb-2">Punto de Partida</h3>
+                                <p class="text-gray-700">Recuerda: <strong>"Siempre parece imposible hasta que se hace"</strong> (Nelson Mandela). Afronta estos conceptos paso a paso, la trigonometría es pura lógica aplicada.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: TEORÍA -->
+                <section id="sec-teoria" class="section-container hidden">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-900 mb-6 border-b-4 border-cyan-400 pb-2 inline-block">Conceptos Principales</h1>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8 text-gray-700 text-lg text-justify leading-relaxed reveal-card">
+                        <p class="mb-4" id="txt-teoria">
+                            Para profundizar en las razones trigonométricas, debemos establecer nuestra base operativa: el triángulo rectángulo. Todo análisis estructurado comienza identificando sistemáticamente sus tres lados respecto a un ángulo agudo de referencia, denotado frecuentemente en la literatura matemática como alfa o beta. La hipotenusa es un elemento constante, siendo invariablemente el lado de mayor longitud y situado justo frente al ángulo de noventa grados. Sin embargo, los catetos cambian de denominación según nuestra perspectiva geométrica; el cateto opuesto es aquel que se encuentra enfrente y no forma parte de los brazos del ángulo analizado, mientras que el cateto adyacente es el segmento que, junto con la extensa hipotenusa, construye y delimita dicho ángulo. A partir de estas tres longitudes básicas, definimos algebraicamente las seis proporciones clave. El seno resulta directamente de dividir el cateto opuesto entre la hipotenusa. El coseno, de manera similar, relaciona el cateto adyacente con la hipotenusa. La tangente asocia directamente ambos catetos entre sí, dividiendo el valor del opuesto por la magnitud del adyacente. Estas tres conforman las denominadas razones fundamentales de la disciplina. De ellas se derivan de forma natural sus recíprocas: la cosecante (la función inversa del seno), la secante (la inversa geométrica del coseno) y la cotangente (inversa de la tangente). Un aspecto matemáticamente fascinante es la evaluación de ángulos notables, aquellos de uso sumamente frecuente debido a sus propiedades geométricas predecibles, como son cero, treinta, cuarenta y cinco, sesenta y noventa grados. Conocer sus valores exactos y tabulados permite resolver problemas espaciales con gran precisión y rapidez. Este ecosistema analítico, interactuando perpetuamente con el Teorema de Pitágoras, conforma una red infalible.
+                        </p>
+                    </div>
+
+                    <!-- Pestañas Interactivas -->
+                    <div class="mt-10 reveal-card">
+                        <div class="border-b border-gray-200">
+                            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                                <button onclick="openTab(event, 'tab-elementos')" class="tab-btn border-cyan-400 text-cyan-900 border-b-2 py-4 px-1 text-center font-bold text-lg">Elementos</button>
+                                <button onclick="openTab(event, 'tab-formulas')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 py-4 px-1 text-center font-bold text-lg">Las 6 Razones</button>
+                                <button onclick="openTab(event, 'tab-notables')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 py-4 px-1 text-center font-bold text-lg">Ángulos Notables</button>
+                            </nav>
+                        </div>
+                        
+                        <!-- Tab: Elementos -->
+                        <div id="tab-elementos" class="tab-content pt-6 block">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="bg-cyan-50 p-6 rounded-xl hover-lift border border-cyan-100">
+                                    <i data-lucide="ruler" class="w-10 h-10 text-cyan-600 mb-4"></i>
+                                    <h3 class="font-bold text-xl text-cyan-900 mb-2">Hipotenusa</h3>
+                                    <p class="text-sm text-gray-600">El lado opuesto al ángulo de 90°. Siempre es el lado más largo del triángulo rectángulo.</p>
+                                </div>
+                                <div class="bg-orange-50 p-6 rounded-xl hover-lift border border-orange-100">
+                                    <i data-lucide="move-diagonal" class="w-10 h-10 text-orange-500 mb-4"></i>
+                                    <h3 class="font-bold text-xl text-orange-900 mb-2">Cateto Opuesto</h3>
+                                    <p class="text-sm text-gray-600">Es el lado que se encuentra justo enfrente del ángulo agudo (α) que estamos analizando.</p>
+                                </div>
+                                <div class="bg-gray-100 p-6 rounded-xl hover-lift border border-gray-200">
+                                    <i data-lucide="merge" class="w-10 h-10 text-gray-600 mb-4"></i>
+                                    <h3 class="font-bold text-xl text-gray-800 mb-2">Cateto Adyacente</h3>
+                                    <p class="text-sm text-gray-600">Es el lado que forma parte del ángulo analizado (junto con la hipotenusa).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab: Fórmulas -->
+                        <div id="tab-formulas" class="tab-content pt-6 hidden">
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                <div class="bg-white border-2 border-cyan-400 p-4 rounded-lg text-center hover-lift">
+                                    <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Seno (sen)</div>
+                                    <div class="text-2xl font-black text-cyan-900">CO / HIP</div>
+                                </div>
+                                <div class="bg-white border-2 border-cyan-400 p-4 rounded-lg text-center hover-lift">
+                                    <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Coseno (cos)</div>
+                                    <div class="text-2xl font-black text-cyan-900">CA / HIP</div>
+                                </div>
+                                <div class="bg-white border-2 border-cyan-400 p-4 rounded-lg text-center hover-lift">
+                                    <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Tangente (tan)</div>
+                                    <div class="text-2xl font-black text-cyan-900">CO / CA</div>
+                                </div>
+                                <div class="bg-white border-2 border-gray-300 p-4 rounded-lg text-center hover-lift">
+                                    <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Cosecante (csc)</div>
+                                    <div class="text-xl font-bold text-gray-700">HIP / CO</div>
+                                </div>
+                                <div class="bg-white border-2 border-gray-300 p-4 rounded-lg text-center hover-lift">
+                                    <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Secante (sec)</div>
+                                    <div class="text-xl font-bold text-gray-700">HIP / CA</div>
+                                </div>
+                                <div class="bg-white border-2 border-gray-300 p-4 rounded-lg text-center hover-lift">
+                                    <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Cotangente (cot)</div>
+                                    <div class="text-xl font-bold text-gray-700">CA / CO</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab: Ángulos Notables (Acordeón) -->
+                        <div id="tab-notables" class="tab-content pt-6 hidden">
+                            <div class="space-y-4">
+                                <!-- Accordion Item 1 -->
+                                <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+                                    <button onclick="toggleAccordion(this)" class="accordion-btn w-full px-6 py-4 text-left font-bold text-cyan-900 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition-colors" aria-expanded="false">
+                                        <span>Ángulos de 30° y 60°</span>
+                                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-300"></i>
+                                    </button>
+                                    <div class="accordion-content px-6 bg-white">
+                                        <div class="py-4 text-gray-700">
+                                            <p class="mb-2">Valores invertidos debido a sus propiedades complementarias:</p>
+                                            <ul class="list-disc pl-5 space-y-1">
+                                                <li><strong>sen 30°</strong> = 1/2  |  <strong>cos 60°</strong> = 1/2</li>
+                                                <li><strong>cos 30°</strong> = √3/2 |  <strong>sen 60°</strong> = √3/2</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Accordion Item 2 -->
+                                <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+                                    <button onclick="toggleAccordion(this)" class="accordion-btn w-full px-6 py-4 text-left font-bold text-cyan-900 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition-colors" aria-expanded="false">
+                                        <span>Ángulo de 45°</span>
+                                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-300"></i>
+                                    </button>
+                                    <div class="accordion-content px-6 bg-white">
+                                        <div class="py-4 text-gray-700">
+                                            <p class="mb-2">En un triángulo rectángulo isósceles de 45°, los catetos son iguales, por lo que:</p>
+                                            <ul class="list-disc pl-5 space-y-1">
+                                                <li><strong>sen 45°</strong> = √2/2</li>
+                                                <li><strong>cos 45°</strong> = √2/2</li>
+                                                <li><strong>tan 45°</strong> = 1</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: MAPA -->
+                <section id="sec-mapa" class="section-container hidden">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-900 mb-6 border-b-4 border-cyan-400 pb-2 inline-block">Estructura del Contenido</h1>
+                    
+                    <p class="hidden" id="txt-mapa">El siguiente mapa conceptual ilustra de manera visual y jerárquica cómo se relacionan los conceptos tratados. En el centro encontramos nuestro objeto de estudio principal: las razones trigonométricas, de las cuales se desprenden directamente las funciones fundamentales que son el seno, el coseno y la tangente. A su vez, se muestran vinculados los componentes estructurales del triángulo rectángulo, evidenciando que el opuesto, el adyacente y la hipotenusa son los cimientos matemáticos de las fórmulas.</p>
+
+                    <div class="bg-gray-50 p-8 rounded-xl shadow-inner border border-gray-200 mt-6 reveal-card">
+                        <div class="concept-map max-w-3xl mx-auto">
+                            <!-- Nivel 1 -->
+                            <div class="map-node md:col-span-3 bg-cyan-900 text-white border-none shadow-lg text-xl hover-lift">
+                                Razones Trigonométricas
+                            </div>
+                            
+                            <!-- Nivel 2: Triángulo -->
+                            <div class="map-node bg-white hover-lift">
+                                Triángulo Rectángulo<br>
+                                <span class="text-xs text-gray-500 font-normal">Base del estudio</span>
+                            </div>
+                            <div class="map-node bg-cyan-50 border-cyan-300 hover-lift">
+                                Catetos y Hipotenusa<br>
+                                <span class="text-xs text-gray-500 font-normal">Opuesto, Adyacente</span>
+                            </div>
+                            <div class="map-node bg-white hover-lift">
+                                Teorema de Pitágoras<br>
+                                <span class="text-xs text-gray-500 font-normal">c² = a² + b²</span>
+                            </div>
+
+                            <!-- Nivel 3: Razones -->
+                            <div class="map-node bg-orange-50 border-orange-300 text-orange-900 hover-lift">
+                                Fundamentales<br>
+                                <span class="text-xs font-normal">Seno, Coseno, Tangente</span>
+                            </div>
+                            <div class="map-node border-transparent flex items-center justify-center">
+                                <i data-lucide="arrow-left-right" class="w-8 h-8 text-cyan-400"></i>
+                            </div>
+                            <div class="map-node bg-orange-50 border-orange-300 text-orange-900 hover-lift">
+                                Recíprocas<br>
+                                <span class="text-xs font-normal">Cosecante, Secante, Cotangente</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: EVALUACIÓN -->
+                <section id="sec-evaluacion" class="section-container hidden">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-900 mb-6 border-b-4 border-cyan-400 pb-2 inline-block">Comprueba tu Aprendizaje</h1>
+                    
+                    <p class="hidden" id="txt-evaluacion">En esta sección te presentamos una pequeña prueba de diagnóstico. Consta de tres preguntas de selección múltiple diseñadas para evaluar tu comprensión de la identificación de lados, las fórmulas fundamentales y las razones recíprocas en los triángulos rectángulos. Lee atentamente cada pregunta, selecciona la alternativa correcta y presiona el botón para recibir retroalimentación automática.</p>
+
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-gray-200 reveal-card">
+                        <form id="quiz-form" onsubmit="evaluateQuiz(event)" class="space-y-8">
+                            
+                            <!-- Pregunta 1 -->
+                            <div class="space-y-3">
+                                <h3 class="font-bold text-lg text-cyan-900">1. ¿Qué es la hipotenusa en un triángulo rectángulo?</h3>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q1" value="a" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500" required>
+                                        <span class="text-gray-700">El lado que forma el ángulo de 90°.</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q1" value="b" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500">
+                                        <span class="text-gray-700">El lado opuesto al ángulo de 90° y el de mayor longitud.</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q1" value="c" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500">
+                                        <span class="text-gray-700">Cualquiera de los lados de menor medida.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Pregunta 2 -->
+                            <div class="space-y-3">
+                                <h3 class="font-bold text-lg text-cyan-900">2. ¿Cuál es la fórmula matemática para calcular el Coseno de un ángulo alfa (cos α)?</h3>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q2" value="a" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500" required>
+                                        <span class="text-gray-700">Cateto Opuesto / Hipotenusa</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q2" value="b" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500">
+                                        <span class="text-gray-700">Cateto Opuesto / Cateto Adyacente</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q2" value="c" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500">
+                                        <span class="text-gray-700">Cateto Adyacente / Hipotenusa</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Pregunta 3 -->
+                            <div class="space-y-3">
+                                <h3 class="font-bold text-lg text-cyan-900">3. Si la Tangente es (Cateto Opuesto / Cateto Adyacente), ¿Cuál es su razón recíproca?</h3>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q3" value="a" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500" required>
+                                        <span class="text-gray-700">Secante</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q3" value="b" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500">
+                                        <span class="text-gray-700">Cotangente</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q3" value="c" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500">
+                                        <span class="text-gray-700">Cosecante</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full md:w-auto bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-8 rounded-lg transition-colors shadow-md text-lg">
+                                Revisar Respuestas
+                            </button>
+                        </form>
+
+                        <!-- Área de Feedback Inmediato -->
+                        <div id="quiz-feedback" class="mt-8 hidden p-6 rounded-lg border-2">
+                            <h4 id="feedback-title" class="font-bold text-xl mb-2"></h4>
+                            <p id="feedback-text" class="text-gray-700"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: REFLEXIÓN -->
+                <section id="sec-reflexion" class="section-container hidden">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-900 mb-6 border-b-4 border-cyan-400 pb-2 inline-block">Conclusiones</h1>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8 text-gray-700 text-lg text-justify leading-relaxed reveal-card">
+                        <p class="mb-4" id="txt-reflexion">
+                            Al finalizar este recorrido exhaustivo por los fundamentos de las razones trigonométricas, es fundamental e imperativo tomar un momento para reflexionar sobre la inmensa trascendencia de estos conceptos lógicos más allá de los pizarrones del aula de clases y de los rigurosos cálculos realizados en un papel. La trigonometría no es, en absoluto, simplemente un conjunto aislado de tediosas fórmulas y frías proporciones creadas de manera arbitraria o casual por pensadores antiguos; es, de hecho, el asombroso lenguaje universal y matemático mediante el cual la humanidad ha logrado durante milenios interpretar y modelar fenómenos cíclicos y estructurales complejos de nuestro vasto universo. Desde los albores de la civilización en la antigüedad, estas precisas proporciones permitieron a eruditos cartografiar asertivamente las constelaciones de estrellas, medir con sorprendente exactitud el radio geométrico de la Tierra y lograr navegar con confianza a través de océanos aparentemente interminables y hostiles sin perder su rumbo. En la actualidad hiperconectada, su impacto profundamente práctico, técnico y ético es aún mucho más profundo. Todo sistema robusto moderno de tecnología avanzada depende íntimamente de estas bases matemáticas para su propio funcionamiento. Las telecomunicaciones inalámbricas, la compresión algorítmica de audio e imágenes digitales, la eficiente distribución de redes eléctricas alternas y la renderización visual de impactantes entornos virtuales tridimensionales en la medicina diagnóstica o la industria del entretenimiento existen única y exclusivamente gracias a estas proporciones. Asimilar plenamente esta valiosa herramienta nos exige rigor disciplinar y nos ofrece a cambio, de por vida, el supremo poder de cuantificar, comprender y transformar la realidad tangible que nos rodea permanentemente en nuestro día a día.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-card mt-8">
+                        <div class="bg-cyan-900 p-8 rounded-xl text-white shadow-lg hover-lift">
+                            <i data-lucide="compass" class="w-12 h-12 text-cyan-400 mb-4"></i>
+                            <h3 class="text-2xl font-bold mb-2">Visión Espacial</h3>
+                            <p class="text-cyan-100">La matemática moldea nuestra capacidad para resolver problemas complejos fragmentándolos en estructuras simples (triángulos).</p>
+                        </div>
+                        <div class="bg-orange-500 p-8 rounded-xl text-white shadow-lg hover-lift">
+                            <i data-lucide="cpu" class="w-12 h-12 text-orange-200 mb-4"></i>
+                            <h3 class="text-2xl font-bold mb-2">Pilar Tecnológico</h3>
+                            <p class="text-orange-100">Entender estas razones es comprender la base algorítmica de los videojuegos 3D, GPS y física moderna.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Lógica JavaScript (TTS, Navegación, Interacción) -->
+<script>
+    // Inicializar Iconos
+    lucide.createIcons();
+
+    // ====== NAVEGACIÓN Y UI ======
+    let currentSection = 'inicio';
+
+    function changeSection(sectionId) {
+        // Ocultar todas
+        document.querySelectorAll('.section-container').forEach(sec => {
+            sec.classList.add('hidden');
+            sec.classList.remove('block');
+        });
+        
+        // Mostrar objetivo
+        const target = document.getElementById('sec-' + sectionId);
+        target.classList.remove('hidden');
+        target.classList.add('block');
+        currentSection = sectionId;
+
+        // Actualizar botones menú
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active', 'bg-white', 'text-blue-700');
+            if(btn.textContent.trim().toLowerCase() === sectionId || 
+              (sectionId === 'evaluacion' && btn.textContent.trim() === 'Evaluación') ||
+              (sectionId === 'reflexion' && btn.textContent.trim() === 'Reflexión') ||
+              (sectionId === 'teoria' && btn.textContent.trim() === 'Teoría')){
+                btn.classList.add('active');
+            } else {
+                btn.classList.add('text-white');
+            }
+        });
+
+        // Trigger reveal animation para elementos de la nueva sección
+        setTimeout(triggerReveal, 50);
+        
+        // Detener audio al cambiar de sección
+        stopAudio();
+    }
+
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+    }
+
+    // ====== INTERACTIVIDAD (Tabs, Accordion, Scroll Reveal) ======
+    
+    // Revelar elementos
+    function triggerReveal() {
+        const elements = document.querySelectorAll('#sec-' + currentSection + ' .reveal-card');
+        elements.forEach((el, index) => {
+            setTimeout(() => {
+                el.classList.add('visible');
+            }, index * 150); // Cascada
+        });
+    }
+
+    // Ejecutar revelación inicial
+    window.onload = () => { triggerReveal(); loadVoices(); };
+
+    // Pestañas (Tabs)
+    function openTab(evt, tabId) {
+        // Ocultar contenido
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+            tab.classList.remove('block');
+        });
+        // Reiniciar botones
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('border-cyan-400', 'text-cyan-900');
+            btn.classList.add('border-transparent', 'text-gray-500');
+        });
+        // Mostrar activo
+        document.getElementById(tabId).classList.remove('hidden');
+        document.getElementById(tabId).classList.add('block');
+        evt.currentTarget.classList.remove('border-transparent', 'text-gray-500');
+        evt.currentTarget.classList.add('border-cyan-400', 'text-cyan-900');
+    }
+
+    // Acordeón
+    function toggleAccordion(button) {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', !expanded);
+        const icon = button.querySelector('i');
+        if (!expanded) {
+            icon.style.transform = 'rotate(180deg)';
+        } else {
+            icon.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    // Evaluación
+    function evaluateQuiz(e) {
+        e.preventDefault();
+        const form = e.target;
+        const q1 = form.q1.value;
+        const q2 = form.q2.value;
+        const q3 = form.q3.value;
+        
+        let score = 0;
+        if(q1 === 'b') score++;
+        if(q2 === 'c') score++;
+        if(q3 === 'b') score++;
+
+        const feedbackBox = document.getElementById('quiz-feedback');
+        const title = document.getElementById('feedback-title');
+        const text = document.getElementById('feedback-text');
+
+        feedbackBox.classList.remove('hidden', 'bg-green-50', 'border-green-400', 'bg-red-50', 'border-red-400', 'bg-yellow-50', 'border-yellow-400');
+        
+        if (score === 3) {
+            feedbackBox.classList.add('bg-green-50', 'border-green-400', 'text-green-900');
+            title.textContent = "¡Excelente trabajo! (3/3)";
+            text.textContent = "Has comprendido a la perfección la identificación de los lados de un triángulo rectángulo y las fórmulas fundamentales de las razones trigonométricas.";
+        } else if (score === 2) {
+            feedbackBox.classList.add('bg-yellow-50', 'border-yellow-400', 'text-yellow-900');
+            title.textContent = "Casi perfecto (2/3)";
+            text.textContent = "Vas por muy buen camino. Te sugerimos revisar nuevamente la sección de 'Teoría' y la pestaña de 'Las 6 Razones' para afianzar los detalles faltantes.";
+        } else {
+            feedbackBox.classList.add('bg-red-50', 'border-red-400', 'text-red-900');
+            title.textContent = "Necesitas repasar (Menos de 2 aciertos)";
+            text.textContent = "No te preocupes, el aprendizaje es un proceso. Te recomendamos leer la sección de Introducción y Teoría nuevamente con atención a las definiciones de los catetos y las fórmulas matemáticas.";
+        }
+    }
+
+    // ====== MOTOR TEXT-TO-SPEECH (TTS) ======
+    let voices = [];
+    const synth = window.speechSynthesis;
+    const voiceSelect = document.getElementById('voice-select');
+    let animationInterval;
+
+    function loadVoices() {
+        voices = synth.getVoices();
+        if (voices.length > 0) {
+            filterAndPopulateVoices();
+        }
+    }
+
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function filterAndPopulateVoices() {
+        // Filtrar 'es'
+        let esVoices = voices.filter(v => v.lang.startsWith('es'));
+        
+        // Prioridad Google y cortar a max 2 opciones
+        esVoices.sort((a, b) => {
+            const aIsGoogle = a.name.includes('Google');
+            const bIsGoogle = b.name.includes('Google');
+            if (aIsGoogle && !bIsGoogle) return -1;
+            if (!aIsGoogle && bIsGoogle) return 1;
+            return 0;
+        });
+
+        const finalVoices = esVoices.slice(0, 2);
+
+        voiceSelect.innerHTML = '';
+        
+        if(finalVoices.length === 0) {
+            voiceSelect.innerHTML = '<option value="">Sin voces en español detectadas</option>';
+            return;
+        }
+
+        finalVoices.forEach((voice, index) => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.value = voice.name;
+            voiceSelect.appendChild(option);
+        });
+    }
+
+    // Resúmenes por sección (para botón Resumen)
+    const resumnes = {
+        'inicio': "La trigonometría estudia la relación entre lados y ángulos. Nos enfocamos en triángulos rectángulos, identificando hipotenusa, cateto opuesto y adyacente. Exploraremos las seis razones principales: seno, coseno, tangente, cosecante, secante y cotangente.",
+        'teoria': "En el triángulo rectángulo, definimos seis razones. Seno es opuesto sobre hipotenusa, Coseno es adyacente sobre hipotenusa, y Tangente es opuesto sobre adyacente. Sus recíprocas invierten estas divisiones. También existen valores exactos para ángulos notables como 30, 45 y 60 grados.",
+        'mapa': "Este mapa divide el tema en el Triángulo Rectángulo (su base), las tres Razones Fundamentales y las tres Razones Recíprocas.",
+        'evaluacion': "Sección de comprobación. Responde las tres preguntas sobre hipotenusa, fórmula del coseno y la función recíproca de la tangente para evaluar tu aprendizaje.",
+        'reflexion': "La trigonometría es el lenguaje universal que moldea nuestro entorno. Permite la tecnología moderna, comunicaciones, físicas complejas y videojuegos. No son solo fórmulas, es un esquema lógico para resolver la realidad."
+    };
+
+    function getSelectedVoice() {
+        const selectedName = voiceSelect.value;
+        return voices.find(v => v.name === selectedName);
+    }
+
+    function playAudio(tipo) {
+        stopAudio(); // Detener si algo está sonando
+
+        let textoToRead = "";
+        
+        if(tipo === 'resumen') {
+            textoToRead = resumnes[currentSection];
+        } else if (tipo === 'lectura') {
+            const txtElement = document.getElementById('txt-' + currentSection);
+            textoToRead = txtElement ? txtElement.textContent.trim() : resumnes[currentSection];
+        }
+
+        if(!textoToRead) return;
+
+        const utterThis = new SpeechSynthesisUtterance(textoToRead);
+        const selectedVoice = getSelectedVoice();
+        
+        if (selectedVoice) {
+            utterThis.voice = selectedVoice;
+            // Lógica de Velocidad Condicional (1.2x si es es-US)
+            if (selectedVoice.lang === 'es-US') {
+                utterThis.rate = 1.2;
+            } else {
+                utterThis.rate = 1.0;
+            }
+        }
+
+        utterThis.onstart = () => {
+            startAnimation();
+        };
+
+        utterThis.onend = () => {
+            stopAnimation();
+        };
+
+        utterThis.onerror = () => {
+            stopAnimation();
+        };
+
+        synth.speak(utterThis);
+        
+        // Fallback safety check for animation state
+        clearInterval(animationInterval);
+        animationInterval = setInterval(() => {
+            if(!synth.speaking) {
+                stopAnimation();
+                clearInterval(animationInterval);
+            }
+        }, 500);
+    }
+
+    function stopAudio() {
+        synth.cancel();
+        stopAnimation();
+        if(animationInterval) clearInterval(animationInterval);
+    }
+
+    // ====== ANIMACIONES DEL ASISTENTE ======
+    function startAnimation() {
+        document.getElementById('avatar-container').classList.add('pulse-ring');
+        document.getElementById('eq-container').classList.add('eq-active');
+    }
+
+    function stopAnimation() {
+        document.getElementById('avatar-container').classList.remove('pulse-ring');
+        document.getElementById('eq-container').classList.remove('eq-active');
+    }
+
+</script>
+</body>
+</html>
